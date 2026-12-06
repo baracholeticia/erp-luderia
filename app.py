@@ -7,7 +7,7 @@ import streamlit as st
 from services.auth_service import exigir_login, obter_usuario_logado
 from ui.components import carregar_css, mostrar_mensagem_pendente
 from ui.sidebar import renderizar_sidebar
-from ui.pages import visao_geral, cadastros, estoque, em_construcao
+from ui.pages import visao_geral, cadastros, estoque, compras, vendas, encomendas, em_construcao
 
 st.set_page_config(
     page_title="Floria — Floricultura & Garden",
@@ -39,13 +39,13 @@ aba_selecionada = renderizar_sidebar(usuario)
 if aba_selecionada == "Visão Geral":
     visao_geral.renderizar()
 elif aba_selecionada == "Encomendas":
-    em_construcao.renderizar("Encomendas", "Pedidos de buquês e arranjos")
+    encomendas.renderizar(usuario)
 elif aba_selecionada == "Vendas":
-    em_construcao.renderizar("Vendas", "Vendas de balcão")
+    vendas.renderizar(usuario)
 elif aba_selecionada == "Estoque":
     estoque.renderizar(usuario)
 elif aba_selecionada == "Compras":
-    em_construcao.renderizar("Compras", "Reposição junto a fornecedores")
+    compras.renderizar(usuario)
 elif aba_selecionada == "Financeiro":
     em_construcao.renderizar("Financeiro", "Receitas e despesas")
 elif aba_selecionada == "Cadastros":

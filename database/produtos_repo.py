@@ -125,6 +125,15 @@ def atualizar_produto(
         )
 
 
+def atualizar_preco_custo(conn, produto_id: int, preco_custo: float):
+    """Atualiza apenas o `preco_custo` do produto (última compra), dentro da
+    mesma transação da compra que o originou. Nunca mexe no `estoque_atual`."""
+    conn.execute(
+        text("UPDATE produtos SET preco_custo = :preco_custo WHERE id = :id"),
+        {"preco_custo": preco_custo, "id": produto_id},
+    )
+
+
 def inativar_produto(produto_id: int):
     """Produtos nunca são excluídos fisicamente (preservar histórico de
     movimentações e vendas): apenas marcados como inativos."""

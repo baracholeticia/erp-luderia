@@ -1,15 +1,17 @@
 """Página: Estoque.
 
-- Abas para filtrar: Todos, Balcão (BALCAO) e Insumos de Buquê (INSUMO_BUQUE).
+- Abas para filtrar: Todos, Balcão e Insumos de Buquê.
 - Destaque visual para itens com estoque_atual <= estoque_minimo.
-- Formulário para Registrar Perda / Descarte (SAIDA, origem = 'PERDA').
+- Botão padronizado "Registrar Perda/Descarte" que abre um modal
+  (`@st.dialog`) com o formulário (SAIDA, origem = 'PERDA').
 - Tabela de histórico completo de movimentacoes_estoque.
 """
 
 import streamlit as st
 
 from services import estoque_service, produto_service
-from ui.components import banner, badge, cartao, mensagem_resultado, tabela_html, topo
+from ui.components import banner, badge, botao_novo, cartao, definir_mensagem_pendente, tabela_html, topo
+from utils.formatters import rotular
 
 BADGE_TIPO = {
     "BALCAO": "verde",
@@ -29,6 +31,9 @@ BADGE_ORIGEM = {
     "AJUSTE": "cinza",
 }
 
+ORIGENS_MOVIMENTO = ["COMPRA", "VENDA", "ENCOMENDA", "PERDA", "AJUSTE"]
+TIPOS_MOVIMENTO = ["ENTRADA", "SAIDA"]
+
 
 def renderizar(usuario: dict):
     topo("Estoque")
@@ -39,27 +44,71 @@ def renderizar(usuario: dict):
         icone_eyebrow="bi-box-seam",
     )
 
-    aba_todos, aba_balcao, aba_insumos, aba_perda, aba_historico = st.tabs(
-        ["Todos", "Balcão (BALCAO)", "Insumos de Buquê (INSUMO_BUQUE)", "Registrar Perda/Descarte", "Histórico"]
+    aba_todos, aba_balcao, aba_insumos, aba_historico = st.tabs(
+        ["Todos", "Balcão", "Insumos de Buquê", "Histórico"]
     )
 
     with aba_todos:
-        _renderizar_lista_estoque(tipo=None)
+        _renderizar_lista_estoque(usuario, tipo=None)
 
     with aba_balcao:
-        _renderizar_lista_estoque(tipo="BALCAO")
+        _renderizar_lista_estoque(usuario, tipo="BALCAO")
 
     with aba_insumos:
-        _renderizar_lista_estoque(tipo="INSUMO_BUQUE")
-
-    with aba_perda:
-        _renderizar_registrar_perda(usuario)
+        _renderizar_lista_estoque(usuario, tipo="INSUMO_BUQUE")
 
     with aba_historico:
         _renderizar_historico()
 
 
-def _renderizar_lista_estoque(tipo: str | None):
+@st.dialog("Registrar Perda/Descarte")
+def _dialog_registrar_perda(usuario: dict):
+    df_produtos = produto_service.listar(apenas_ativos=True)
+
+    if df_produtos.empty:
+        st.warning("Nenhum produto ativo cadastrado.")
+        if st.button("Fechar", use_container_width=True, key="_perda_fechar_sem_produto"):
+            st.rerun()
+        return
+
+    opcoes_produto = {
+        int(linha["id"]): f"{linha['nome']} (estoque atual: {int(linha['estoque_atual'])})"
+        for _, linha in df_produtos.iterrows()
+    }
+
+    with st.form("form_registrar_perda", clear_on_submit=True):
+        id_produto = st.selectbox(
+            "Produto *", options=list(opcoes_produto.keys()), format_func=lambda i: opcoes_produto[i]
+        )
+        quantidade = st.number_input("Quantidade *", min_value=1, step=1)
+        observacao = st.text_area("Observação * (motivo da perda/descarte)")
+
+        col_salvar, col_cancelar = st.columns(2)
+        with col_salvar:
+            salvar = st.form_submit_button("Registrar perda/descarte", type="primary", use_container_width=True)
+        with col_cancelar:
+            cancelar = st.form_submit_button("Cancelar", use_container_width=True)
+
+    if salvar:
+        sucesso, mensagem = estoque_service.registrar_perda(
+            produto_id=id_produto,
+            id_usuario=usuario["id"],
+            quantidade=int(quantidade),
+            observacao=observacao,
+        )
+        if sucesso:
+            definir_mensagem_pendente(True, mensagem)
+            st.rerun()
+        else:
+            st.error(mensagem)
+    elif cancelar:
+        st.rerun()
+
+
+def _renderizar_lista_estoque(usuario: dict, tipo: str | None):
+    if botao_novo("Registrar Perda/Descarte", f"perda_{tipo}"):
+        _dialog_registrar_perda(usuario)
+
     with cartao("Produtos em estoque", "Acompanhe quantidades e alertas de reposição."):
         termo_busca = st.text_input(
             "Buscar produto",
@@ -75,7 +124,7 @@ def _renderizar_lista_estoque(tipo: str | None):
         for _, linha in df_produtos.iterrows():
             estoque_baixo = linha["estoque_atual"] <= linha["estoque_minimo"]
 
-            tipo_badge = badge(linha["tipo"], BADGE_TIPO.get(linha["tipo"], "cinza"))
+            tipo_badge = badge(rotular(linha["tipo"]), BADGE_TIPO.get(linha["tipo"], "cinza"))
 
             if estoque_baixo:
                 situacao_badge = badge("Estoque baixo", "amarelo")
@@ -97,47 +146,23 @@ def _renderizar_lista_estoque(tipo: str | None):
         tabela_html(colunas, linhas, rodape=f"Mostrando {total} de {total} produtos")
 
 
-def _renderizar_registrar_perda(usuario: dict):
-    with cartao("Registrar Perda / Descarte", "Grava uma saída de estoque com motivo obrigatório."):
-        df_produtos = produto_service.listar(apenas_ativos=True)
-
-        if df_produtos.empty:
-            st.caption("Nenhum produto ativo cadastrado.")
-            return
-
-        opcoes_produto = {
-            f"{linha['nome']} (estoque atual: {linha['estoque_atual']})": linha["id"]
-            for _, linha in df_produtos.iterrows()
-        }
-
-        with st.form("form_registrar_perda", clear_on_submit=True):
-            produto_label = st.selectbox("Produto *", options=list(opcoes_produto.keys()))
-            quantidade = st.number_input("Quantidade *", min_value=1, step=1)
-            observacao = st.text_area("Observação * (motivo da perda/descarte)")
-            enviado = st.form_submit_button("Registrar perda/descarte", type="primary")
-
-        if enviado:
-            produto_id = opcoes_produto[produto_label]
-            sucesso, mensagem = estoque_service.registrar_perda(
-                produto_id=produto_id,
-                id_usuario=usuario["id"],
-                quantidade=int(quantidade),
-                observacao=observacao,
-            )
-            mensagem_resultado(sucesso, mensagem)
-            if sucesso:
-                st.rerun()
-
-
 def _renderizar_historico():
     with cartao("Histórico de movimentações", "Registro completo e imutável de entradas e saídas."):
         col_tipo, col_origem = st.columns(2)
         with col_tipo:
-            filtro_tipo = st.selectbox("Tipo", options=["Todos", "ENTRADA", "SAIDA"], key="hist_filtro_tipo")
+            opcoes_tipo = ["Todos"] + TIPOS_MOVIMENTO
+            filtro_tipo = st.selectbox(
+                "Tipo",
+                options=opcoes_tipo,
+                format_func=lambda v: "Todos" if v == "Todos" else rotular(v),
+                key="hist_filtro_tipo",
+            )
         with col_origem:
+            opcoes_origem = ["Todas"] + ORIGENS_MOVIMENTO
             filtro_origem = st.selectbox(
                 "Origem",
-                options=["Todas", "COMPRA", "VENDA", "ENCOMENDA", "PERDA", "AJUSTE"],
+                options=opcoes_origem,
+                format_func=lambda v: "Todas" if v == "Todas" else rotular(v),
                 key="hist_filtro_origem",
             )
 
@@ -157,10 +182,10 @@ def _renderizar_historico():
         linhas = []
 
         for _, linha in df_historico.iterrows():
-            tipo_badge = badge(linha["tipo"], BADGE_MOVIMENTO_TIPO.get(linha["tipo"], "cinza"))
-            origem_badge = badge(linha["origem"], BADGE_ORIGEM.get(linha["origem"], "cinza"))
+            tipo_badge = badge(rotular(linha["tipo"]), BADGE_MOVIMENTO_TIPO.get(linha["tipo"], "cinza"))
+            origem_badge = badge(rotular(linha["origem"]), BADGE_ORIGEM.get(linha["origem"], "cinza"))
 
-            if linha["observacao"]:
+            if isinstance(linha["observacao"], str) and linha["observacao"].strip() != "":
                 observacao_texto = linha["observacao"]
             else:
                 observacao_texto = "—"

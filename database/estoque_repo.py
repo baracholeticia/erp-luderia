@@ -62,6 +62,25 @@ def ajustar_estoque_produto(conn: Connection, id_produto: int, delta: int):
     )
 
 
+def baixar_estoque_seguro(conn: Connection, id_produto: int, quantidade: int):
+    """Subtrai `quantidade` do `estoque_atual` do produto, mas só se houver
+    saldo suficiente — tudo em uma única instrução atômica (protege contra
+    condição de corrida entre a checagem e a baixa). Lança `ValueError` se
+    não houver estoque suficiente, o que deve abortar a transação chamadora."""
+    resultado = conn.execute(
+        text(
+            """
+            UPDATE produtos
+            SET estoque_atual = estoque_atual - :quantidade
+            WHERE id = :id AND estoque_atual >= :quantidade
+            """
+        ),
+        {"quantidade": quantidade, "id": id_produto},
+    )
+    if resultado.rowcount == 0:
+        raise ValueError(f"Estoque insuficiente para o produto de id {id_produto}.")
+
+
 def listar_historico(
     produto_id: int | None = None,
     tipo: str | None = None,

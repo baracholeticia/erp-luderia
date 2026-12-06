@@ -565,3 +565,55 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #F4F6F4 !important;
     border-color: var(--floria-verde) !important;
 }
+
+/* ============================================================
+   MODAIS (@st.dialog): sempre centralizados na tela, com altura
+   máxima e rolagem interna — nunca grudados no topo, nunca cortados.
+   ============================================================ */
+
+/* Backdrop do modal (div[data-testid="stDialog"]): este é o overlay de
+   tela cheia que o Streamlit cria por trás da caixa do modal. Forçamos
+   flex + centralização vertical e horizontal aqui para o modal nunca
+   ficar grudado no topo, não importa o tamanho do conteúdo. */
+div[data-testid="stDialog"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Caixa do modal em si (div[role="dialog"]): mantemos apenas a
+   centralização visual (margin: auto, dentro do backdrop flex acima).
+   NÃO travamos `max-height`/`overflow` aqui — isso cortava o conteúdo e
+   escondia os botões finais em modais longos (ex: "Nova Encomenda",
+   "Nova Venda", "Nova Compra", "Detalhes"). A rolagem interna desses
+   modais agora é feita pelo próprio corpo do formulário, com
+   `st.container(height=520, border=False)` (ver ui/pages/*.py e
+   ui/components.py), então a caixa do modal pode crescer livremente sem
+   quebrar essa rolagem. */
+div[role="dialog"] {
+    margin: auto;
+}
+
+/* ============================================================
+   BOTÕES DE "NOVO/NOVA ..." (abrem modal de criação)
+   Espaçamento limpo para nunca ficarem grudados nos cards de KPI
+   acima, nem na tabela/listagem abaixo. Aplicado via
+   `st.container(key="botao_novo_...")` — ver `ui.components.botao_novo`.
+   ============================================================ */
+[class*="st-key-botao_novo_"] {
+    margin-top: 0.6rem;
+    margin-bottom: 1.1rem;
+}
+
+[class*="st-key-botao_novo_"] div[data-testid="stButton"] button[kind="primary"] {
+    background-color: var(--floria-verde) !important;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+[class*="st-key-botao_novo_"] div[data-testid="stButton"] button[kind="primary"]:hover {
+    background-color: var(--floria-verde-escuro) !important;
+    color: #FFFFFF !important;
+}

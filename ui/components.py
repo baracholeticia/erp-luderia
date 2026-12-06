@@ -7,6 +7,8 @@ from datetime import date
 
 import streamlit as st
 
+from utils.formatters import rotular
+
 CAMINHO_ASSETS = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets")
 
 MESES_PT = {
@@ -163,6 +165,29 @@ def cartao(titulo: str | None = None, subtitulo: str | None = None):
         yield container
 
 
+def botao_novo(texto: str, chave: str) -> bool:
+    """Botão verde padronizado (`#4E6B4F`, texto branco, ícone
+    `:material/add:`) que abre um modal `@st.dialog` de criação — use o
+    mesmo padrão em toda tela que hoje teria um `st.expander("Novo ...")`
+    (Cadastros, Estoque, Compras, Vendas, Encomendas). Alinhado à direita,
+    com espaçamento próprio para nunca ficar grudado nos cards de KPI
+    acima nem na tabela abaixo (ver `.st-key-botao_novo_*` em `style.css`).
+
+    Uso: `if botao_novo("Novo Cliente", "cliente"): _dialog_novo_cliente()`.
+    """
+    with st.container(key=f"botao_novo_{chave}"):
+        _, col_botao = st.columns([4, 1])
+        with col_botao:
+            clicou = st.button(
+                texto,
+                type="primary",
+                use_container_width=True,
+                icon=":material/add:",
+                key=f"_botao_novo_{chave}",
+            )
+    return clicou
+
+
 def tabela_html(colunas: list[str], linhas: list[list[str]], rodape: str | None = None):
     """Desenha uma tabela HTML com cabeçalho verde-clarinho, no estilo do
     protótipo. Cada célula já deve vir formatada (badges incluídos). Use
@@ -226,8 +251,8 @@ def mostrar_mensagem_pendente():
             st.toast(texto, icon=":material/error:")
 
 
-@st.dialog("Confirmar exclusão")
-def _modal_confirmacao_exclusao():
+@st.dialog("Confirmar ação")
+def _modal_confirmacao():
     info = st.session_state.get(CHAVE_CONFIRMACAO_PENDENTE)
 
     if info is None:
@@ -239,10 +264,10 @@ def _modal_confirmacao_exclusao():
     col_confirmar, col_voltar = st.columns(2)
     with col_confirmar:
         confirmar = st.button(
-            "Confirmar exclusão", type="primary", use_container_width=True, key="_floria_confirmar_exclusao"
+            info["texto_botao"], type="primary", use_container_width=True, key="_floria_confirmar_acao"
         )
     with col_voltar:
-        voltar = st.button("Voltar", use_container_width=True, key="_floria_voltar_exclusao")
+        voltar = st.button("Voltar", use_container_width=True, key="_floria_voltar_acao")
 
     if confirmar:
         callback = info["callback"]
@@ -256,31 +281,88 @@ def _modal_confirmacao_exclusao():
         st.rerun()
 
 
-def confirmar_exclusao(mensagem: str, callback, args: tuple = ()):
-    """Abre um modal de confirmação padrão (`@st.dialog`) antes de excluir
-    qualquer registro do sistema. `mensagem` deve identificar o registro
-    (ex.: 'Excluir o cliente "Maria Costa"? Esta ação não pode ser desfeita.').
+def confirmar_acao(mensagem: str, callback, args: tuple = (), texto_botao: str = "Confirmar"):
+    """Abre um modal de confirmação padrão (`@st.dialog`) antes de executar
+    qualquer ação sensível do sistema (excluir, cancelar, etc.). `mensagem`
+    deve identificar claramente o registro e a consequência da ação (ex.:
+    'Cancelar a venda #42? O estoque dos itens será devolvido.').
     `callback(*args)` deve retornar `(sucesso: bool, mensagem: str)`, no
     mesmo padrão usado pelos `services`."""
     st.session_state[CHAVE_CONFIRMACAO_PENDENTE] = {
         "mensagem": mensagem,
         "callback": callback,
         "args": args,
+        "texto_botao": texto_botao,
     }
-    _modal_confirmacao_exclusao()
+    _modal_confirmacao()
+
+
+def confirmar_exclusao(mensagem: str, callback, args: tuple = ()):
+    """Atalho de `confirmar_acao` com o rótulo padrão de exclusão."""
+    confirmar_acao(mensagem, callback, args, texto_botao="Confirmar exclusão")
+
+
+CHAVE_DETALHES_PENDENTE = "_floria_detalhes_pendentes"
+
+
+@st.dialog("Detalhes", width="large")
+def _modal_detalhes():
+    info = st.session_state.get(CHAVE_DETALHES_PENDENTE)
+
+    if info is None:
+        st.write("Nada para mostrar.")
+        return
+
+    st.markdown(f"#### {info['titulo']}")
+    with st.container(height=520, border=False):
+        info["render"]()
+
+    if st.button("Fechar", use_container_width=True, key="_floria_fechar_detalhes"):
+        st.session_state[CHAVE_DETALHES_PENDENTE] = None
+        st.rerun()
+
+
+def abrir_detalhes(titulo: str, render):
+    """Abre um modal padrão (`@st.dialog`) de visualização de detalhes.
+    `render` é uma função sem argumentos que desenha o conteúdo (pode usar
+    `st.write`, `tabela_html`, `badge`, etc.) — use um `lambda` para capturar
+    os dados da linha clicada."""
+    st.session_state[CHAVE_DETALHES_PENDENTE] = {"titulo": titulo, "render": render}
+    _modal_detalhes()
+
+
+def _acoes_da_linha(linha: dict) -> list[dict]:
+    """Normaliza as ações de uma linha para a forma genérica
+    `[{"icone", "ajuda", "ao_clicar"}, ...]`, aceitando também o atalho
+    antigo `ao_editar`/`ao_excluir` (ainda usado em Cadastros)."""
+    if "acoes" in linha:
+        return [acao for acao in linha["acoes"] if acao is not None]
+
+    acoes = []
+    if linha.get("ao_editar") is not None:
+        acoes.append({"icone": ":material/edit:", "ajuda": "Editar", "ao_clicar": linha["ao_editar"]})
+    if linha.get("ao_excluir") is not None:
+        acoes.append({"icone": ":material/delete:", "ajuda": "Excluir", "ao_clicar": linha["ao_excluir"]})
+    return acoes
 
 
 def tabela_acoes(colunas: list[str], pesos: list[int], linhas: list[dict], chave_tabela: str, rodape: str | None = None):
-    """Tabela interativa com uma coluna final "Ações" (editar/excluir) feita
-    com `st.columns()` estilizados — ao contrário de `tabela_html`, aqui os
-    botões de cada linha são widgets nativos de verdade, o que permite abrir
-    modais (`@st.dialog`) a partir de qualquer linha.
+    """Tabela interativa com uma coluna final "Ações" feita com `st.columns()`
+    estilizados — ao contrário de `tabela_html`, aqui os botões de cada linha
+    são widgets nativos de verdade, o que permite abrir modais (`@st.dialog`)
+    a partir de qualquer linha (editar, excluir, ver detalhes, avançar
+    status, cancelar, etc.).
 
     Cada item de `linhas` é um dict com:
       - "chave": identificador único da linha (string ou número);
       - "valores": lista de HTML já formatado, uma string por coluna de `colunas`;
-      - "ao_editar": função sem argumentos chamada ao clicar em editar (ou None para ocultar o botão);
-      - "ao_excluir": função sem argumentos chamada ao clicar em excluir (ou None para ocultar o botão).
+      - "acoes": lista de dicts `{"icone": ":material/...:", "ajuda": "Texto",
+        "ao_clicar": função sem argumentos}` — uma por botão, na ordem desejada
+        (use `None` em vez de um dict para pular uma ação condicionalmente, ou
+        simplesmente não a inclua na lista);
+
+    Por compatibilidade, uma linha também pode usar `"ao_editar"`/`"ao_excluir"`
+    (funções sem argumentos ou `None`) em vez de `"acoes"`.
 
     Use dentro de um bloco `with cartao(...):` para obter o card branco ao redor.
     """
@@ -306,30 +388,21 @@ def tabela_acoes(colunas: list[str], pesos: list[int], linhas: list[dict], chave
                     classe_celula = "floria-td"
                 coluna_widget.markdown(f'<span class="{classe_celula}">{valor}</span>', unsafe_allow_html=True)
 
+            acoes = _acoes_da_linha(linha)
+
             with colunas_linha[-1]:
-                col_editar, col_excluir = st.columns(2)
-
-                with col_editar:
-                    if linha.get("ao_editar") is not None:
-                        clicou_editar = st.button(
-                            "",
-                            icon=":material/edit:",
-                            key=f"editar_{chave_tabela}_{linha['chave']}",
-                            help="Editar",
-                        )
-                        if clicou_editar:
-                            linha["ao_editar"]()
-
-                with col_excluir:
-                    if linha.get("ao_excluir") is not None:
-                        clicou_excluir = st.button(
-                            "",
-                            icon=":material/delete:",
-                            key=f"excluir_{chave_tabela}_{linha['chave']}",
-                            help="Excluir",
-                        )
-                        if clicou_excluir:
-                            linha["ao_excluir"]()
+                if acoes:
+                    colunas_acoes = st.columns(len(acoes))
+                    for coluna_acao, acao in zip(colunas_acoes, acoes):
+                        with coluna_acao:
+                            clicou = st.button(
+                                "",
+                                icon=acao["icone"],
+                                key=f"acao_{chave_tabela}_{linha['chave']}_{acao['ajuda']}",
+                                help=acao["ajuda"],
+                            )
+                            if clicou:
+                                acao["ao_clicar"]()
 
     if rodape is not None:
         st.markdown(f'<div class="floria-tabela-rodape">{rodape}</div>', unsafe_allow_html=True)
