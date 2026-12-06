@@ -82,3 +82,95 @@ def somar_a_receber_encomendas() -> float:
     """
     df = run_query(sql)
     return float(df.iloc[0]["total"])
+
+
+def somar_por_tipo_status(tipo: str, status: str, apenas_mes_atual: bool = False) -> float:
+    """Soma o `valor` dos lançamentos de um `tipo` (RECEITA/DESPESA) e
+    `status` (PENDENTE/PAGO/CANCELADO) — base dos cards de KPI do módulo
+    Financeiro e dos cards de resumo do mês na Visão Geral. Quando
+    `apenas_mes_atual=True`, restringe aos lançamentos pagos dentro do mês
+    corrente (com base em `data_pagamento`)."""
+    condicoes = ["tipo = :tipo", "status = :status"]
+    params = {"tipo": tipo, "status": status}
+
+    if apenas_mes_atual:
+        condicoes.append("date_trunc('month', data_pagamento) = date_trunc('month', CURRENT_DATE)")
+
+    where_sql = " AND ".join(condicoes)
+    sql = f"SELECT COALESCE(SUM(valor), 0) AS total FROM lancamentos_financeiros WHERE {where_sql}"
+    df = run_query(sql, params)
+    return float(df.iloc[0]["total"])
+
+
+def listar_lancamentos(
+    tipo: str | None = None,
+    status: str | None = None,
+    origem: str | None = None,
+    limite: int = 300,
+):
+    """Lista unificada de `lancamentos_financeiros` (receitas e despesas,
+    de qualquer origem), usada na tabela principal do módulo Financeiro."""
+    condicoes = []
+    params: dict = {"limite": limite}
+
+    if tipo:
+        condicoes.append("l.tipo = :tipo")
+        params["tipo"] = tipo
+
+    if status:
+        condicoes.append("l.status = :status")
+        params["status"] = status
+
+    if origem:
+        condicoes.append("l.origem = :origem")
+        params["origem"] = origem
+
+    if condicoes:
+        where_sql = "WHERE " + " AND ".join(condicoes)
+    else:
+        where_sql = ""
+
+    sql = f"""
+        SELECT
+            l.id, l.tipo, l.categoria, l.descricao, l.valor, l.forma_pagamento,
+            l.status, l.origem, l.data_vencimento, l.data_pagamento, l.criado_em,
+            u.nome AS usuario
+        FROM lancamentos_financeiros l
+        JOIN usuarios u ON u.id = l.id_usuario
+        {where_sql}
+        ORDER BY l.data_vencimento DESC, l.id DESC
+        LIMIT :limite
+    """
+    return run_query(sql, params)
+
+
+def buscar_lancamento_por_id(lancamento_id: int):
+    sql = """
+        SELECT id, tipo, categoria, descricao, valor, forma_pagamento,
+               status, origem, data_vencimento, data_pagamento
+        FROM lancamentos_financeiros
+        WHERE id = :id
+    """
+    df = run_query(sql, {"id": lancamento_id})
+    if df.empty:
+        return None
+    return df.iloc[0].to_dict()
+
+
+def marcar_como_pago(conn: Connection, lancamento_id: int, forma_pagamento: str) -> int:
+    """Dá baixa em um lançamento PENDENTE: grava `forma_pagamento`, marca
+    `status='PAGO'` e `data_pagamento=CURRENT_TIMESTAMP`, respeitando
+    `chk_financeiro_pago`. Só afeta a linha se ela ainda estiver PENDENTE
+    (protege contra dupla baixa por condição de corrida). Retorna o número
+    de linhas afetadas (0 ou 1)."""
+    resultado = conn.execute(
+        text(
+            """
+            UPDATE lancamentos_financeiros
+            SET status = 'PAGO', forma_pagamento = :forma_pagamento, data_pagamento = CURRENT_TIMESTAMP
+            WHERE id = :id AND status = 'PENDENTE'
+            """
+        ),
+        {"id": lancamento_id, "forma_pagamento": forma_pagamento},
+    )
+    return resultado.rowcount

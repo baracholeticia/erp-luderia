@@ -210,6 +210,10 @@ def cancelar_encomenda(encomenda_id: int, id_usuario: int):
         return True, f"Encomenda #{encomenda_id} cancelada e estoque estornado."
 
 
+def listar_hoje():
+    return encomendas_repo.listar_encomendas_hoje()
+
+
 def listar(termo_busca: str | None = None, status: str | None = None):
     return encomendas_repo.listar_encomendas(termo_busca, status)
 

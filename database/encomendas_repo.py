@@ -135,6 +135,21 @@ def listar_itens_encomenda(encomenda_id: int):
     return run_query(sql, {"id": encomenda_id})
 
 
+def listar_encomendas_hoje():
+    """Lista as encomendas com entrega prevista para hoje (não canceladas)
+    — usado na seção "Encomendas previstas para hoje" da Visão Geral."""
+    sql = """
+        SELECT
+            e.id, e.data_entrega, e.tipo_entrega, e.status,
+            cli.nome AS cliente
+        FROM encomendas e
+        JOIN clientes cli ON cli.id = e.id_cliente
+        WHERE e.data_entrega::date = CURRENT_DATE AND e.status <> 'CANCELADA'
+        ORDER BY e.data_entrega ASC
+    """
+    return run_query(sql)
+
+
 def contar_encomendas_hoje():
     sql = "SELECT COUNT(*) AS total FROM encomendas WHERE data_entrega::date = CURRENT_DATE AND status <> 'CANCELADA'"
     df = run_query(sql)
