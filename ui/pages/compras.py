@@ -1,14 +1,6 @@
-"""Página: Compras — registro de compras junto a fornecedores.
-
-Uma compra sempre grava, na mesma transação, o cabeçalho, os itens, a
-entrada no estoque, o novo preço de custo dos produtos e a despesa
-correspondente em Financeiro (ver `services/compra_service.py`). Segue o
-mesmo padrão visual e arquitetural das demais telas: botão verde padronizado
-(`ui.components.botao_novo`) que abre o modal de criação, card branco com
-`tabela_acoes`, modal `@st.dialog` para ver os detalhes de uma compra já
-registrada, e nenhum valor cru do banco exibido na tela (sempre traduzido
-por `utils.formatters.rotular`). O preço unitário do item é sempre o
-`preco_custo` cadastrado do produto — somente a quantidade é editável.
+"""Página: Compras.
+Uma compra grava, na mesma transação, o cabeçalho, os itens, a entrada no
+estoque, o novo preco_custo dos produtos e a despesa em Financeiro.
 """
 
 import streamlit as st
@@ -166,8 +158,7 @@ def _dialog_nova_compra(usuario: dict):
                     "Qtd", min_value=1, step=1, value=1, key="_nova_compra_qtd", label_visibility="collapsed"
                 )
             with col_preco:
-                # Preço unitário travado no preço de custo cadastrado do produto —
-                # apenas leitura/informativo, não editável pelo usuário.
+                # Preço unitário travado no preço de custo cadastrado do produto
                 st.number_input(
                     "Preço unit.",
                     value=preco_produto,
@@ -177,9 +168,6 @@ def _dialog_nova_compra(usuario: dict):
                 )
             with col_add:
                 if st.button("Adicionar", icon=":material/add:", use_container_width=True, key="_nova_compra_add"):
-                    # Não chama st.rerun() aqui: isso fecharia o modal. O próprio
-                    # clique do botão já dispara um rerun natural do Streamlit,
-                    # que redesenha este diálogo (ainda aberto) com o item novo.
                     st.session_state[CHAVE_ITENS_NOVA_COMPRA].append(
                         {
                             "id_produto": int(id_produto_novo),

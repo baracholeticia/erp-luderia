@@ -1,6 +1,4 @@
-"""Floria ERP — Floricultura & Garden
-Ponto de entrada da aplicação Streamlit.
-"""
+"""Floria ERP - Sistema de gestão para floricultura"""
 
 import streamlit as st
 
@@ -18,24 +16,18 @@ st.set_page_config(
 
 carregar_css()
 
-# Mostra, como um toast, o resultado de uma ação feita dentro de um modal
-# (@st.dialog) na execução anterior do script — ver ui/components.py.
+# Toast do resultado de uma ação de modal na execução anterior do script.
 mostrar_mensagem_pendente()
 
-# 1. Exige login com Google antes de qualquer outra coisa.
 exigir_login()
-
-# 2. Sincroniza o usuário autenticado com a tabela `usuarios` do PostgreSQL.
 usuario = obter_usuario_logado()
 
 if usuario is None:
     st.error("Não foi possível sincronizar o usuário autenticado com o banco de dados.")
     st.stop()
 
-# 3. Sidebar com navegação entre as 7 abas.
 aba_selecionada = renderizar_sidebar(usuario)
 
-# 4. Roteamento para a página correspondente.
 if aba_selecionada == "Visão Geral":
     visao_geral.renderizar()
 elif aba_selecionada == "Encomendas":

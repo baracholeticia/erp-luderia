@@ -1,16 +1,6 @@
-"""Página: Encomendas — módulo operacional de pedidos de buquês e arranjos.
+"""Página: Encomendas.
 
-Segue o layout do protótipo: banner, 4 cards de resumo, filtros e tabela
-com badges e coluna Ações (ver detalhes / avançar status / cancelar). Uma
-encomenda sempre grava, na mesma transação, o cabeçalho, os itens (apenas
-insumos de buquê), a saída no estoque e uma receita PENDENTE em Financeiro
-(ver `services/encomenda_service.py`). A regra de `chk_encomendas_entrega`
-(retirada → sem taxa de entrega / sem endereço; entrega → endereço
-obrigatório) é aplicada no service antes de qualquer gravação. Toda ação que
-muda o estado de uma encomenda (avançar status ou cancelar) passa por um
-modal de confirmação. O preço unitário do insumo é sempre o `preco_venda`
-cadastrado do produto — somente a quantidade é editável. Nenhum valor cru
-do banco é exibido na tela (sempre traduzido por `utils.formatters.rotular`).
+Uma encomenda grava, na mesma transação, o cabeçalho, os itens, a saída no estoque e uma receita PENDENTE em Financeiro.
 """
 
 from datetime import date, datetime
@@ -310,8 +300,6 @@ def _dialog_nova_encomenda(usuario: dict):
                     label_visibility="collapsed",
                 )
             with col_preco:
-                # Preço unitário travado no preço de venda cadastrado do produto
-                # — apenas leitura/informativo, não editável pelo usuário.
                 st.number_input(
                     "Preço unit.",
                     value=preco_produto,
@@ -321,9 +309,6 @@ def _dialog_nova_encomenda(usuario: dict):
                 )
             with col_add:
                 if st.button("Adicionar", icon=":material/add:", use_container_width=True, key="_nova_encomenda_add"):
-                    # Não chama st.rerun() aqui: isso fecharia o modal. O próprio
-                    # clique do botão já dispara um rerun natural do Streamlit,
-                    # que redesenha este diálogo (ainda aberto) com o item novo.
                     if quantidade_nova > int(produto_escolhido["estoque_atual"]):
                         st.error(f"Estoque insuficiente de \"{produto_escolhido['nome']}\".")
                     else:

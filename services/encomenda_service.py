@@ -1,7 +1,7 @@
 """Regras de negócio do módulo operacional de Encomendas de Buquês.
 
 Uma encomenda sempre grava, na mesma transação: o cabeçalho em
-`encomendas`, os itens em `itens_encomenda` (apenas insumos de buquê), a
+`encomendas`, os itens em `itens_encomenda`, a
 saída em `movimentacoes_estoque` (origem ENCOMENDA) e uma receita PENDENTE
 em `lancamentos_financeiros`. Cancelar uma encomenda (permitido até antes
 de ENTREGUE) estorna os insumos ao estoque e marca o lançamento financeiro
@@ -28,11 +28,8 @@ def validar_itens(itens: list[dict]) -> str | None:
 
 
 def resolver_regra_entrega(tipo_entrega: str, endereco_entrega: str | None, endereco_cliente: str | None):
-    """Aplica a regra de `chk_encomendas_entrega`:
-    - RETIRADA: `taxa_entrega` é forçada a 0 e o endereço é limpo (None).
-    - ENTREGA: usa o endereço informado (ou o do cliente, se vazio) e exige
-      que não fique em branco.
-    Retorna `(endereco_final, taxa_entrega_forcada_zero, erro)`."""
+    """RETIRADA zera a taxa de entrega e o endereço;
+    ENTREGA usa o endereço informado (ou o do cliente) e exige que não fique em branco."""
     if tipo_entrega == "RETIRADA":
         return None, True, None
     else:

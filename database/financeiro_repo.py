@@ -20,15 +20,7 @@ def inserir_lancamento(
     id_venda: int | None = None,
     id_encomenda: int | None = None,
 ) -> int:
-    """Insere um lançamento financeiro. Recebe uma `Connection` já aberta
-    (dentro da mesma transação da compra/venda/encomenda de origem) para que
-    o lançamento nunca fique dessincronizado da operação que o gerou.
-
-    Respeita `chk_financeiro_pago` (se `status='PAGO'`, `forma_pagamento` e
-    `data_pagamento` são obrigatórios) e `num_nonnulls(id_compra, id_venda,
-    id_encomenda) <= 1` — cabe a quem chama garantir que só um dos três
-    identificadores de origem seja informado.
-    """
+    """Insere um lançamento financeiro. """
     result = conn.execute(
         text(
             """
@@ -74,8 +66,7 @@ def cancelar_lancamento_por_encomenda(conn: Connection, id_encomenda: int):
 
 
 def somar_a_receber_encomendas() -> float:
-    """Soma dos lançamentos de RECEITA ainda PENDENTES com origem ENCOMENDA
-    — usado no card "A Receber" do dashboard de Encomendas."""
+    """Soma das receitas PENDENTES com origem ENCOMENDA (card "A Receber")."""
     sql = """
         SELECT COALESCE(SUM(valor), 0) AS total FROM lancamentos_financeiros
         WHERE origem = 'ENCOMENDA' AND status = 'PENDENTE'
@@ -85,11 +76,7 @@ def somar_a_receber_encomendas() -> float:
 
 
 def somar_por_tipo_status(tipo: str, status: str, apenas_mes_atual: bool = False) -> float:
-    """Soma o `valor` dos lançamentos de um `tipo` (RECEITA/DESPESA) e
-    `status` (PENDENTE/PAGO/CANCELADO) — base dos cards de KPI do módulo
-    Financeiro e dos cards de resumo do mês na Visão Geral. Quando
-    `apenas_mes_atual=True`, restringe aos lançamentos pagos dentro do mês
-    corrente (com base em `data_pagamento`)."""
+    """Soma o valor dos lançamentos por tipo/status."""
     condicoes = ["tipo = :tipo", "status = :status"]
     params = {"tipo": tipo, "status": status}
 
@@ -108,8 +95,7 @@ def listar_lancamentos(
     origem: str | None = None,
     limite: int = 300,
 ):
-    """Lista unificada de `lancamentos_financeiros` (receitas e despesas,
-    de qualquer origem), usada na tabela principal do módulo Financeiro."""
+    """Lista unificada de lançamentos (receitas e despesas, qualquer origem) para a tabela do módulo Financeiro."""
     condicoes = []
     params: dict = {"limite": limite}
 
@@ -158,11 +144,7 @@ def buscar_lancamento_por_id(lancamento_id: int):
 
 
 def marcar_como_pago(conn: Connection, lancamento_id: int, forma_pagamento: str) -> int:
-    """Dá baixa em um lançamento PENDENTE: grava `forma_pagamento`, marca
-    `status='PAGO'` e `data_pagamento=CURRENT_TIMESTAMP`, respeitando
-    `chk_financeiro_pago`. Só afeta a linha se ela ainda estiver PENDENTE
-    (protege contra dupla baixa por condição de corrida). Retorna o número
-    de linhas afetadas (0 ou 1)."""
+    """Dá baixa em um lançamento PENDENTE."""
     resultado = conn.execute(
         text(
             """

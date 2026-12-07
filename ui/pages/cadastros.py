@@ -1,13 +1,5 @@
-"""Página: Cadastros — CRUD de Clientes, Fornecedores e Produtos.
-
-Padrão usado nesta página (repita em todos os próximos módulos):
-botão verde padronizado (`ui.components.botao_novo`) que abre um modal
-`@st.dialog` de criação, tabela com coluna "Ações" (`ui.components.tabela_acoes`),
-edição em modal já preenchido com os dados da linha, exclusão sempre
-confirmada por um modal (`ui.components.confirmar_exclusao`), e nenhum
-valor cru do banco (`BALCAO`, `INSUMO_BUQUE`, ...) exibido na tela — sempre
-traduzido por `utils.formatters.rotular`. Sem `st.expander` de criação nem
-de "editar/excluir" soltos abaixo da tabela.
+"""Página: Cadastros 
+CRUD de Clientes, Fornecedores e Produtos.
 """
 
 import streamlit as st
@@ -45,9 +37,7 @@ def renderizar():
         _renderizar_produtos()
 
 
-# ---------------------------------------------------------------------------
-# CLIENTES
-# ---------------------------------------------------------------------------
+#Clientes
 @st.dialog("Novo Cliente")
 def _dialog_novo_cliente():
     with st.form("form_novo_cliente", clear_on_submit=True):
@@ -153,9 +143,7 @@ def _renderizar_clientes():
         )
 
 
-# ---------------------------------------------------------------------------
-# FORNECEDORES
-# ---------------------------------------------------------------------------
+#Fornecedores
 @st.dialog("Novo Fornecedor")
 def _dialog_novo_fornecedor():
     with st.form("form_novo_fornecedor", clear_on_submit=True):
@@ -266,9 +254,7 @@ def _renderizar_fornecedores():
         )
 
 
-# ---------------------------------------------------------------------------
-# PRODUTOS
-# ---------------------------------------------------------------------------
+#Produtos
 @st.dialog("Novo Produto")
 def _dialog_novo_produto():
     with st.form("form_novo_produto", clear_on_submit=True):

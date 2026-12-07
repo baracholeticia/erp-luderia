@@ -1,9 +1,5 @@
-"""Regras de negócio para autenticação / sincronização de usuários.
-
-O login em si é feito pelo recurso nativo do Streamlit (`st.login("google")`),
-usando exatamente as credenciais de `.streamlit/secrets.toml`. Este módulo
-cuida apenas de garantir que todo usuário autenticado pelo Google exista
-(ou seja atualizado) na tabela `usuarios` do PostgreSQL.
+"""
+Regras de negócio para autenticação/sincronização de usuários.
 """
 
 import streamlit as st
@@ -12,12 +8,8 @@ from database import usuarios_repo
 
 
 def obter_usuario_logado() -> dict | None:
-    """Retorna o usuário autenticado no Google, já sincronizado com a tabela
-    `usuarios`. Deve ser chamado em toda página que exige login.
-
-    Mantém o resultado em `st.session_state` para não bater no banco a cada
-    rerun do Streamlit.
-    """
+    """Usuário autenticado no Google, já sincronizado com `usuarios`.
+    Fica em cache em `st.session_state`."""
     if not st.user.is_logged_in:
         return None
 
@@ -36,9 +28,7 @@ def obter_usuario_logado() -> dict | None:
 
 
 def sincronizar_usuario_google(nome: str, email: str) -> dict:
-    """Garante que o usuário autenticado pelo Google exista na tabela
-    `usuarios`. Se já existir, mantém o nome atualizado. Se não existir,
-    cria com o perfil padrão ATENDENTE."""
+    """Cria o usuário se não existir, ou atualiza o nome se mudou."""
     usuario_existente = usuarios_repo.buscar_por_email(email)
 
     if usuario_existente is None:
@@ -51,8 +41,7 @@ def sincronizar_usuario_google(nome: str, email: str) -> dict:
 
 
 def exigir_login():
-    """Bloqueia o acesso ao app até que o usuário se autentique com o Google.
-    Deve ser chamado no início de `app.py`."""
+    """Bloqueia o acesso ao app até o login com Google."""
     if not st.user.is_logged_in:
         _renderizar_tela_login()
         st.stop()

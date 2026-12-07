@@ -95,7 +95,6 @@ def atualizar(
 
 
 def inativar(produto_id: int):
-    """Produtos nunca são excluídos fisicamente, apenas inativados, para
-    preservar o histórico de movimentações, compras, vendas e encomendas."""
+    """Produto nunca é excluído fisicamente, só inativado, para preservar o histórico."""
     produtos_repo.inativar_produto(produto_id)
     return True, "Produto inativado com sucesso."

@@ -1,11 +1,4 @@
-"""Tradução dos valores "crus" do banco (enums em CHECK constraints) para
-rótulos amigáveis em português — usado em toda a interface (tabelas,
-badges, selectboxes, radios e modais) para que nenhum valor como
-`INSUMO_BUQUE` ou `EM_MONTAGEM` apareça cru na tela. Os valores crus
-continuam sendo os únicos gravados/lidos no PostgreSQL; a tradução é
-só de exibição, feita na borda da UI (com `format_func` em
-`st.selectbox`/`st.radio`, ou chamando `rotular()` antes de montar
-células de tabela e badges)."""
+"""Traduz os enums crus do banco para rótulos em português.."""
 
 ROTULOS = {
     # Tipo de produto
@@ -57,9 +50,7 @@ ROTULOS = {
 
 
 def rotular(valor) -> str:
-    """Traduz um valor cru do banco para o rótulo amigável correspondente.
-    Se o valor não estiver mapeado (ou for `None`/vazio), devolve o próprio
-    valor (ou um traço) em vez de quebrar a tela."""
+    """Traduz um valor cru do banco, se não mapeado ou vazio, devolve um traço em vez de quebrar a tela."""
     if valor is None:
         return "—"
     elif isinstance(valor, str) and valor.strip() == "":

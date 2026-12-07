@@ -1,11 +1,6 @@
 """Regras de negócio do módulo de Vendas (Balcão).
-
-Uma venda sempre grava, na mesma transação: o cabeçalho em `vendas`, os
-itens em `itens_venda`, a saída em `movimentacoes_estoque` (origem VENDA)
-e a receita correspondente em `lancamentos_financeiros` (já como PAGO,
-pois venda de balcão é à vista). Cancelar uma venda estorna o estoque
-(nova ENTRADA, origem AJUSTE) e marca o lançamento financeiro como
-CANCELADO — nunca apaga o histórico já gravado.
+Uma venda grava, na mesma transação, o cabeçalho, os itens, a saída de estoque
+e a receita em `lancamentos_financeiros` já como PAGO.
 """
 
 from datetime import datetime
@@ -30,8 +25,7 @@ def validar_itens(itens: list[dict]) -> str | None:
 
 
 def criar_venda(id_cliente: int | None, id_usuario: int, forma_pagamento: str, itens: list[dict]):
-    """`itens`: lista de dicts com `id_produto`, `nome_produto`, `quantidade`,
-    `preco_unitario` — apenas produtos ativos de tipo BALCAO."""
+    """`itens`: dicts com id_produto, nome_produto, quantidade, preco_unitario (apenas BALCAO ativos)."""
     if forma_pagamento not in FORMAS_PAGAMENTO:
         return False, "Selecione uma forma de pagamento válida."
 

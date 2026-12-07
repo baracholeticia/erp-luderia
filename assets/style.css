@@ -1,8 +1,3 @@
-/* ============================================================
-   FLORIA ERP — Identidade visual
-   Fonte Poppins, sem bege/creme, sem serifa.
-   ============================================================ */
-
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css');
 
@@ -21,7 +16,6 @@ html, body, [class*="css"], .stApp, .stMarkdown, .stButton button,
     --floria-cinza-borda: #E5E9E5;
 }
 
-/* Esconde o cabeçalho padrão do Streamlit e reduz o espaço no topo da página */
 header[data-testid="stHeader"] {
     background: transparent;
 }
@@ -32,9 +26,7 @@ header[data-testid="stHeader"] {
     max-width: 100%;
 }
 
-/* ============================================================
-   SIDEBAR
-   ============================================================ */
+/* Sidebar */
 section[data-testid="stSidebar"] {
     background-color: var(--floria-verde);
 }
@@ -225,9 +217,7 @@ section[data-testid="stSidebar"] .st-key-floria_sair_wrapper div[data-testid="st
     margin-bottom: 0.6rem;
 }
 
-/* ============================================================
-   BARRA SUPERIOR (breadcrumb + data)
-   ============================================================ */
+/* Barra superior */
 .floria-topo {
     display: flex;
     align-items: center;
@@ -255,9 +245,7 @@ section[data-testid="stSidebar"] .st-key-floria_sair_wrapper div[data-testid="st
     font-weight: 500;
 }
 
-/* ============================================================
-   BANNER SUPERIOR
-   ============================================================ */
+/* Banner superior */
 .floria-banner {
     border-radius: 16px;
     padding: 1.7rem 1.9rem;
@@ -324,9 +312,7 @@ section[data-testid="stSidebar"] .st-key-floria_sair_wrapper div[data-testid="st
     color: #FFFFFF;
 }
 
-/* ============================================================
-   CARDS DE KPI
-   ============================================================ */
+/* Cards de KPI */
 .floria-card {
     background-color: #FFFFFF;
     border: 1px solid var(--floria-cinza-borda);
@@ -379,12 +365,7 @@ section[data-testid="stSidebar"] .st-key-floria_sair_wrapper div[data-testid="st
     font-weight: 600;
 }
 
-/* ============================================================
-   CARD BRANCO GENÉRICO (listas, formulários)
-   Produzido pelo container nativo `st.container(border=True)`
-   (ver `ui.components.cartao`), para que widgets e tabelas HTML
-   fiquem genuinamente dentro do mesmo card.
-   ============================================================ */
+/* Card branco (listas, formulários) */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     border: 1px solid var(--floria-cinza-borda) !important;
     border-radius: 14px !important;
@@ -410,9 +391,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     margin: 0 0 1rem 0;
 }
 
-/* ============================================================
-   BADGES / PÍLULAS
-   ============================================================ */
+/* Badges */
 .floria-badge {
     display: inline-flex;
     align-items: center;
@@ -431,9 +410,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     margin-right: 6px;
 }
 
-/* ============================================================
-   TABELA HTML CUSTOMIZADA
-   ============================================================ */
+/* Tabela HTML customizada */
 .floria-tabela {
     width: 100%;
     border-collapse: collapse;
@@ -502,9 +479,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 0.5rem 0.8rem;
 }
 
-/* ============================================================
-   TABELA COM AÇÕES (st.columns estilizado + botões editar/excluir)
-   ============================================================ */
+/* Tabela */
 [class*="st-key-tabela_cab_"] {
     background-color: #EFF7EC;
     border-radius: 10px 10px 0 0;
@@ -566,40 +541,18 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     border-color: var(--floria-verde) !important;
 }
 
-/* ============================================================
-   MODAIS (@st.dialog): sempre centralizados na tela, com altura
-   máxima e rolagem interna — nunca grudados no topo, nunca cortados.
-   ============================================================ */
-
-/* Backdrop do modal (div[data-testid="stDialog"]): este é o overlay de
-   tela cheia que o Streamlit cria por trás da caixa do modal. Forçamos
-   flex + centralização vertical e horizontal aqui para o modal nunca
-   ficar grudado no topo, não importa o tamanho do conteúdo. */
+/* Modais */
 div[data-testid="stDialog"] {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
 }
 
-/* Caixa do modal em si (div[role="dialog"]): mantemos apenas a
-   centralização visual (margin: auto, dentro do backdrop flex acima).
-   NÃO travamos `max-height`/`overflow` aqui — isso cortava o conteúdo e
-   escondia os botões finais em modais longos (ex: "Nova Encomenda",
-   "Nova Venda", "Nova Compra", "Detalhes"). A rolagem interna desses
-   modais agora é feita pelo próprio corpo do formulário, com
-   `st.container(height=520, border=False)` (ver ui/pages/*.py e
-   ui/components.py), então a caixa do modal pode crescer livremente sem
-   quebrar essa rolagem. */
 div[role="dialog"] {
     margin: auto;
 }
 
-/* ============================================================
-   BOTÕES DE "NOVO/NOVA ..." (abrem modal de criação)
-   Espaçamento limpo para nunca ficarem grudados nos cards de KPI
-   acima, nem na tabela/listagem abaixo. Aplicado via
-   `st.container(key="botao_novo_...")` — ver `ui.components.botao_novo`.
-   ============================================================ */
+/* Botões Novo */
 [class*="st-key-botao_novo_"] {
     margin-top: 0.6rem;
     margin-bottom: 1.1rem;

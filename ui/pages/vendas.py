@@ -1,12 +1,6 @@
-"""Página: Vendas (Balcão) — vendas à vista de produtos de balcão.
+"""Página: Vendas (Balcão).
 
-Uma venda sempre grava, na mesma transação, o cabeçalho, os itens, a saída
-no estoque e a receita correspondente em Financeiro, já como PAGO (ver
-`services/venda_service.py`). Cancelar uma venda devolve os itens ao
-estoque e marca o lançamento financeiro como CANCELADO, sempre por meio de
-um modal de confirmação. O preço unitário do item é sempre o `preco_venda`
-cadastrado do produto — somente a quantidade é editável. Nenhum valor cru
-do banco é exibido na tela (sempre traduzido por `utils.formatters.rotular`).
+Uma venda grava, na mesma transação, o cabeçalho, os itens, a saída no estoque e a receita em Financeiro já como PAGO
 """
 
 import streamlit as st
@@ -203,8 +197,7 @@ def _dialog_nova_venda(usuario: dict):
                 label_visibility="collapsed",
             )
         with col_preco:
-            # Preço unitário travado no preço de venda cadastrado do produto —
-            # apenas leitura/informativo, não editável pelo usuário.
+            # Preço unitário travado no preço de venda cadastrado do produto
             st.number_input(
                 "Preço unit.",
                 value=preco_produto,
@@ -214,9 +207,6 @@ def _dialog_nova_venda(usuario: dict):
             )
         with col_add:
             if st.button("Adicionar", icon=":material/add:", use_container_width=True, key="_nova_venda_add"):
-                # Não chama st.rerun() aqui: isso fecharia o modal. O próprio
-                # clique do botão já dispara um rerun natural do Streamlit, que
-                # redesenha este diálogo (ainda aberto) com o item novo.
                 if quantidade_nova > int(produto_escolhido["estoque_atual"]):
                     st.error(f"Estoque insuficiente de \"{produto_escolhido['nome']}\".")
                 else:

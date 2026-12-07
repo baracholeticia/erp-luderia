@@ -1,9 +1,5 @@
-"""Queries da tabela `movimentacoes_estoque`.
-
-Esta tabela é um histórico imutável: nenhuma função aqui faz UPDATE ou
-DELETE em um registro já gravado. Correções de estoque são sempre feitas
-com um NOVO registro de movimentação (origem = 'AJUSTE'), nunca sobrescrevendo
-o que já aconteceu.
+"""
+Queries da tabela `movimentacoes_estoque`. Histórico imutável
 """
 
 from sqlalchemy.engine import Connection
@@ -23,11 +19,7 @@ def inserir_movimentacao(
     id_venda: int | None = None,
     id_encomenda: int | None = None,
 ):
-    """Insere uma linha em `movimentacoes_estoque`. Recebe uma `Connection`
-    já aberta (dentro de uma transação) para que o INSERT e o UPDATE do
-    `estoque_atual` do produto aconteçam de forma atômica. Ver
-    `services/estoque_service.py`.
-    """
+    """Insere a movimentação."""
     conn.execute(
         text(
             """
@@ -63,10 +55,7 @@ def ajustar_estoque_produto(conn: Connection, id_produto: int, delta: int):
 
 
 def baixar_estoque_seguro(conn: Connection, id_produto: int, quantidade: int):
-    """Subtrai `quantidade` do `estoque_atual` do produto, mas só se houver
-    saldo suficiente — tudo em uma única instrução atômica (protege contra
-    condição de corrida entre a checagem e a baixa). Lança `ValueError` se
-    não houver estoque suficiente, o que deve abortar a transação chamadora."""
+    """Subtrai `quantidade` do estoque em uma única instrução. Lança `ValueError` se não houver saldo suficiente."""
     resultado = conn.execute(
         text(
             """

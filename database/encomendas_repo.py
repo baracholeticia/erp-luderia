@@ -136,8 +136,7 @@ def listar_itens_encomenda(encomenda_id: int):
 
 
 def listar_encomendas_hoje():
-    """Lista as encomendas com entrega prevista para hoje (não canceladas)
-    — usado na seção "Encomendas previstas para hoje" da Visão Geral."""
+    """Encomendas com entrega prevista para hoje, exceto as canceladas."""
     sql = """
         SELECT
             e.id, e.data_entrega, e.tipo_entrega, e.status,

@@ -70,8 +70,7 @@ def banner(
     eyebrow: str = "GESTÃO OPERACIONAL",
     icone_eyebrow: str = "bi-flower1",
 ):
-    """Banner amarelo claro no topo das páginas, com `flower.jpg` cobrindo o
-    lado direito e um gradiente suave para manter o texto legível."""
+    """Banner amarelo claro no topo das páginas, com `flower.jpg` ao fundo."""
     caminho_imagem = os.path.join(CAMINHO_ASSETS, "flower.jpg")
     imagem_base64 = _imagem_para_base64(caminho_imagem)
 
@@ -128,9 +127,7 @@ def card_metrica(label: str, valor: str, icone: str = "bi-flower1", cor: str = "
 
 
 def badge(texto: str, cor: str = "cinza") -> str:
-    """Retorna o HTML de uma pílula colorida com uma bolinha antes do texto
-    (não imprime nada sozinha; use dentro de `tabela_html` ou outro
-    `st.markdown`)."""
+    """HTML de uma pílula colorida com uma bolinha antes do texto."""
     paleta = CORES_BADGE.get(cor, CORES_BADGE["cinza"])
     return (
         f'<span class="floria-badge" style="background-color:{paleta["fundo"]}; color:{paleta["texto"]};">'
@@ -141,10 +138,7 @@ def badge(texto: str, cor: str = "cinza") -> str:
 
 @contextmanager
 def cartao(titulo: str | None = None, subtitulo: str | None = None):
-    """Abre um card branco real (borda fina, cantos arredondados) usando o
-    container nativo do Streamlit, para que widgets (busca, selects, botões)
-    e tabelas HTML fiquem genuinamente dentro do mesmo card, como no
-    protótipo. Use com `with cartao("Título", "Subtítulo"): ...`."""
+    """Card branco para widgets e tabelas ficarem dentro do mesmo card."""
     container = st.container(border=True)
     with container:
         if titulo is not None:
@@ -166,15 +160,7 @@ def cartao(titulo: str | None = None, subtitulo: str | None = None):
 
 
 def botao_novo(texto: str, chave: str) -> bool:
-    """Botão verde padronizado (`#4E6B4F`, texto branco, ícone
-    `:material/add:`) que abre um modal `@st.dialog` de criação — use o
-    mesmo padrão em toda tela que hoje teria um `st.expander("Novo ...")`
-    (Cadastros, Estoque, Compras, Vendas, Encomendas). Alinhado à direita,
-    com espaçamento próprio para nunca ficar grudado nos cards de KPI
-    acima nem na tabela abaixo (ver `.st-key-botao_novo_*` em `style.css`).
-
-    Uso: `if botao_novo("Novo Cliente", "cliente"): _dialog_novo_cliente()`.
-    """
+    """Botão verde padronizado que abre um modal `@st.dialog` de criação."""
     with st.container(key=f"botao_novo_{chave}"):
         _, col_botao = st.columns([4, 1])
         with col_botao:
@@ -189,9 +175,7 @@ def botao_novo(texto: str, chave: str) -> bool:
 
 
 def tabela_html(colunas: list[str], linhas: list[list[str]], rodape: str | None = None):
-    """Desenha uma tabela HTML com cabeçalho verde-clarinho, no estilo do
-    protótipo. Cada célula já deve vir formatada (badges incluídos). Use
-    dentro de um bloco `with cartao(...):` para obter o card branco ao redor."""
+    """Tabela HTML; cada célula já deve vir formatada (badges incluídos)."""
     if not linhas:
         st.markdown('<div class="floria-tabela-vazia">Nenhum registro encontrado.</div>', unsafe_allow_html=True)
         return
@@ -229,10 +213,7 @@ CHAVE_CONFIRMACAO_PENDENTE = "_floria_confirmacao_pendente"
 
 
 def definir_mensagem_pendente(sucesso: bool, mensagem: str):
-    """Guarda um resultado (sucesso/erro) para ser mostrado como toast assim
-    que a próxima execução do script começar — usado por modais que chamam
-    `st.rerun()` logo após a ação, já que uma mensagem exibida imediatamente
-    antes do rerun não chega a aparecer na tela."""
+    """Guarda um resultado para virar toast no próximo rerun"""
     if sucesso:
         st.session_state[CHAVE_MENSAGEM_PENDENTE] = ("sucesso", mensagem)
     else:
@@ -240,8 +221,7 @@ def definir_mensagem_pendente(sucesso: bool, mensagem: str):
 
 
 def mostrar_mensagem_pendente():
-    """Exibe (uma única vez) o resultado de uma ação feita dentro de um modal.
-    Chame no início de `app.py`, antes de desenhar a página."""
+    """Exibe, uma única vez, o resultado pendente de uma ação de modal."""
     pendente = st.session_state.pop(CHAVE_MENSAGEM_PENDENTE, None)
     if pendente is not None:
         tipo, texto = pendente
@@ -282,12 +262,7 @@ def _modal_confirmacao():
 
 
 def confirmar_acao(mensagem: str, callback, args: tuple = (), texto_botao: str = "Confirmar"):
-    """Abre um modal de confirmação padrão (`@st.dialog`) antes de executar
-    qualquer ação sensível do sistema (excluir, cancelar, etc.). `mensagem`
-    deve identificar claramente o registro e a consequência da ação (ex.:
-    'Cancelar a venda #42? O estoque dos itens será devolvido.').
-    `callback(*args)` deve retornar `(sucesso: bool, mensagem: str)`, no
-    mesmo padrão usado pelos `services`."""
+    """Modal de confirmação padrão antes de uma ação sensível"""
     st.session_state[CHAVE_CONFIRMACAO_PENDENTE] = {
         "mensagem": mensagem,
         "callback": callback,
@@ -323,18 +298,13 @@ def _modal_detalhes():
 
 
 def abrir_detalhes(titulo: str, render):
-    """Abre um modal padrão (`@st.dialog`) de visualização de detalhes.
-    `render` é uma função sem argumentos que desenha o conteúdo (pode usar
-    `st.write`, `tabela_html`, `badge`, etc.) — use um `lambda` para capturar
-    os dados da linha clicada."""
+    """Modal padrão de visualização de detalhes."""
     st.session_state[CHAVE_DETALHES_PENDENTE] = {"titulo": titulo, "render": render}
     _modal_detalhes()
 
 
 def _acoes_da_linha(linha: dict) -> list[dict]:
-    """Normaliza as ações de uma linha para a forma genérica
-    `[{"icone", "ajuda", "ao_clicar"}, ...]`, aceitando também o atalho
-    antigo `ao_editar`/`ao_excluir` (ainda usado em Cadastros)."""
+    """Normaliza as ações da linha"""
     if "acoes" in linha:
         return [acao for acao in linha["acoes"] if acao is not None]
 
@@ -347,25 +317,7 @@ def _acoes_da_linha(linha: dict) -> list[dict]:
 
 
 def tabela_acoes(colunas: list[str], pesos: list[int], linhas: list[dict], chave_tabela: str, rodape: str | None = None):
-    """Tabela interativa com uma coluna final "Ações" feita com `st.columns()`
-    estilizados — ao contrário de `tabela_html`, aqui os botões de cada linha
-    são widgets nativos de verdade, o que permite abrir modais (`@st.dialog`)
-    a partir de qualquer linha (editar, excluir, ver detalhes, avançar
-    status, cancelar, etc.).
-
-    Cada item de `linhas` é um dict com:
-      - "chave": identificador único da linha (string ou número);
-      - "valores": lista de HTML já formatado, uma string por coluna de `colunas`;
-      - "acoes": lista de dicts `{"icone": ":material/...:", "ajuda": "Texto",
-        "ao_clicar": função sem argumentos}` — uma por botão, na ordem desejada
-        (use `None` em vez de um dict para pular uma ação condicionalmente, ou
-        simplesmente não a inclua na lista);
-
-    Por compatibilidade, uma linha também pode usar `"ao_editar"`/`"ao_excluir"`
-    (funções sem argumentos ou `None`) em vez de `"acoes"`.
-
-    Use dentro de um bloco `with cartao(...):` para obter o card branco ao redor.
-    """
+    """Tabela com coluna "Ações" de botões nativos."""
     if not linhas:
         st.markdown('<div class="floria-tabela-vazia">Nenhum registro encontrado.</div>', unsafe_allow_html=True)
         return

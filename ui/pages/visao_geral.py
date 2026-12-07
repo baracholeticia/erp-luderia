@@ -1,10 +1,7 @@
-"""Página: Visão Geral (dashboard inicial / home operacional).
+"""Página: Visão Geral.
 
-Resumo simples do dia a dia da floricultura: cards de resumo financeiro do
-mês, encomendas previstas para hoje, alertas de estoque baixo e as últimas
-movimentações de estoque. O módulo de BI com gráficos (2ª VA) ainda não
-entra aqui — o objetivo desta página é dar, de forma rápida, a mesma visão
-que um atendente teria ao abrir o sistema pela manhã.
+Resumo do dia a dia: cards financeiros do mês, encomendas de hoje, alertas
+de estoque baixo e últimas movimentações. 
 """
 
 import streamlit as st

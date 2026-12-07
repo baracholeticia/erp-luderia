@@ -1,9 +1,5 @@
 """
-Camada de conexão com o PostgreSQL (Supabase).
-
-A URL de conexão vem de `st.secrets["database"]["url"]`, exatamente como
-configurado em `.streamlit/secrets.toml`. Nenhuma outra forma de conexão
-é usada, para preservar a configuração já existente do projeto.
+Camada de conexão com o PostgreSQL
 """
 
 import streamlit as st
@@ -15,14 +11,9 @@ import pandas as pd
 
 @st.cache_resource(show_spinner=False)
 def get_engine() -> Engine:
-    """Cria (uma única vez por sessão de servidor) o engine do SQLAlchemy
-    apontando para o PostgreSQL do Supabase, usando a URL definida em secrets.
-    """
+    """Cria o engine do SQLAlchemy para o Postgres do Supabase."""
     database_url = st.secrets["database"]["url"]
 
-    # NullPool: cada execução abre e fecha sua própria conexão. Isso evita
-    # problemas de conexões "penduradas" no pooler do Supabase quando o
-    # Streamlit Cloud reinicia processos ou mantém várias sessões ativas.
     engine = create_engine(database_url, poolclass=NullPool, pool_pre_ping=True)
     return engine
 
@@ -49,10 +40,7 @@ def run_scalar(sql: str, params: dict | None = None):
 
 
 def run_execute(sql: str, params: dict | None = None) -> int:
-    """Executa um comando de escrita simples (INSERT/UPDATE/DELETE) fora de
-    uma transação maior e retorna o número de linhas afetadas.
-    Usado apenas para operações que não exigem atomicidade com outra tabela.
-    """
+    """Executa um INSERT/UPDATE/DELETE isolado e retorna as linhas afetadas."""
     engine = get_engine()
     with engine.begin() as conn:
         result = conn.execute(text(sql), params or {})

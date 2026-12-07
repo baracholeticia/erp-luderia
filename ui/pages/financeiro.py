@@ -1,23 +1,5 @@
-"""Página: Financeiro — tabela unificada de `lancamentos_financeiros`.
-
-Segue o mesmo layout das demais páginas (banner, cards de KPI, filtros e
-tabela com badges e coluna Ações). Este módulo NÃO cria lançamentos a
-partir de Compras, Vendas ou Encomendas — isso já acontece dentro da
-própria transação de cada uma dessas operações (ver
-`services/compra_service.py`, `services/venda_service.py` e
-`services/encomenda_service.py`, que gravam o lançamento junto com o
-cabeçalho da operação de origem). Aqui o usuário apenas:
-
-1. Acompanha, filtra e confere todos os lançamentos (receitas e despesas,
-   de qualquer origem) em um único lugar;
-2. Dá baixa em lançamentos PENDENTES (escolhendo a forma de pagamento em
-   um modal `@st.dialog`, o que grava `status='PAGO'` e
-   `data_pagamento=NOW()`, respeitando `chk_financeiro_pago`);
-3. Lança despesas fixas manuais (`origem='MANUAL'`,
-   `categoria='DESPESA_FIXA'`), já pagas ou a pagar.
-
-Nenhum valor cru do banco é exibido na tela (sempre traduzido por
-`utils.formatters.rotular`).
+"""Página: Financeiro.
+O usuário filtra os lançamentos, dá baixa em PENDENTES e lança despesas fixas manuais.
 """
 
 import streamlit as st

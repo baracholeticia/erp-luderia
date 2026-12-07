@@ -39,8 +39,7 @@ def validar_perda(produto_id: int, quantidade: int, observacao: str):
 
 
 def registrar_perda(produto_id: int, id_usuario: int, quantidade: int, observacao: str):
-    """Registra SAIDA com origem = 'PERDA' em `movimentacoes_estoque` e
-    subtrai do `estoque_atual` do produto, de forma atômica."""
+    """Registra SAIDA (origem='PERDA') e baixa o estoque, de forma atômica."""
     erro = validar_perda(produto_id, quantidade, observacao)
     if erro is not None:
         return False, erro
@@ -76,9 +75,7 @@ def validar_ajuste(produto_id: int, nova_quantidade: int, observacao: str):
 
 
 def registrar_ajuste(produto_id: int, id_usuario: int, nova_quantidade: int, observacao: str):
-    """Registra um ajuste manual de estoque (contagem física, correção etc.),
-    sempre como um NOVO lançamento em `movimentacoes_estoque` (origem =
-    'AJUSTE'), nunca sobrescrevendo o histórico existente."""
+    """Ajuste manual (contagem física, correção): sempre um novo lançamento (origem='AJUSTE'), nunca sobrescreve o histórico."""
     erro = validar_ajuste(produto_id, nova_quantidade, observacao)
     if erro is not None:
         return False, erro
