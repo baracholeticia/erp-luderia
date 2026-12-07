@@ -8,7 +8,7 @@ from ui.sidebar import renderizar_sidebar
 from ui.pages import visao_geral, cadastros, estoque, compras, vendas, encomendas, financeiro
 
 st.set_page_config(
-    page_title="Floria — Floricultura & Garden",
+    page_title="Floria - Floricultura",
     page_icon="assets/logo.png",
     layout="wide",
     initial_sidebar_state="expanded",

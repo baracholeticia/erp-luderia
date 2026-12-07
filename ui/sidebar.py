@@ -79,7 +79,7 @@ def renderizar_sidebar(usuario: dict) -> str:
                 <div class="floria-logo-caixa">{tag_logo}</div>
                 <div>
                     <p class="floria-titulo">Floria</p>
-                    <p class="floria-subtitulo">FLORICULTURA &amp; GARDEN</p>
+                    <p class="floria-subtitulo">FLORICULTURA</p>
                 </div>
             </div>
             <div class="floria-rotulo-secao">ESPAÇO DE TRABALHO</div>

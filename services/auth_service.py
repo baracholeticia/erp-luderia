@@ -54,7 +54,7 @@ def _renderizar_tela_login():
                     justify-content:center; height:70vh; text-align:center;">
             <h1 style="color:#4E6B4F; font-family:'Poppins', sans-serif;">Floria</h1>
             <p style="color:#4E6B4F; font-family:'Poppins', sans-serif; font-size:1.1rem;">
-                FLORICULTURA &amp; GARDEN
+                FLORICULTURA
             </p>
             <p style="font-family:'Poppins', sans-serif; margin-top:1rem;">
                 Faça login com sua conta Google para acessar o sistema.
