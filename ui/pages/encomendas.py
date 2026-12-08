@@ -219,8 +219,17 @@ def _dialog_nova_encomenda(usuario: dict):
         else:
             endereco_cliente = None
 
-        descricao_arranjo = st.text_area("Descrição do arranjo *", key="_nova_encomenda_descricao", height=80)
-        mensagem_cartao = st.text_area("Mensagem do cartão", key="_nova_encomenda_mensagem", height=68)
+        descricao_arranjo = st.text_input(
+            "Descrição do arranjo *",
+            key="_nova_encomenda_descricao",
+            max_chars=250,
+            placeholder="Ex.: Buquê de 12 rosas vermelhas com folhagem",
+        )
+        mensagem_cartao = st.text_input(
+            "Mensagem do cartão",
+            key="_nova_encomenda_mensagem",
+            placeholder="Ex.: Feliz aniversário! (opcional)",
+        )
 
         col_data, col_hora = st.columns(2)
         with col_data:
@@ -300,11 +309,13 @@ def _dialog_nova_encomenda(usuario: dict):
                     label_visibility="collapsed",
                 )
             with col_preco:
+                # Somente leitura. O id do produto vai na key: com key fixa, o Streamlit
+                # manteria o valor do primeiro produto ao trocar o selectbox.
                 st.number_input(
                     "Preço unit.",
                     value=preco_produto,
                     disabled=True,
-                    key="_nova_encomenda_preco_exibicao",
+                    key=f"_nova_encomenda_preco_exibicao_{id_produto_novo}",
                     label_visibility="collapsed",
                 )
             with col_add:

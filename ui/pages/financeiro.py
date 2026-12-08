@@ -127,7 +127,7 @@ def renderizar(usuario: dict):
             if linha["status"] == "PENDENTE":
                 acoes.append(
                     {
-                        "icone": ":material/price_check:",
+                        "icone": ":material/check_circle:",
                         "ajuda": "Dar baixa / Marcar como pago",
                         "ao_clicar": lambda lid=lancamento_dict["id"]: _abrir_dialog_baixa(lid),
                     }
@@ -152,7 +152,7 @@ def renderizar(usuario: dict):
         total = len(linhas)
         tabela_acoes(
             ["Descrição", "Tipo", "Categoria", "Origem", "Valor", "Data", "Status"],
-            [3, 1, 2, 1, 1, 1, 1],
+            [2.8, 1, 1.7, 1, 1, 1.4, 2],
             linhas,
             chave_tabela="financeiro",
             rodape=f"Mostrando {total} de {total} lançamentos",

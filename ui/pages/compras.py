@@ -158,12 +158,13 @@ def _dialog_nova_compra(usuario: dict):
                     "Qtd", min_value=1, step=1, value=1, key="_nova_compra_qtd", label_visibility="collapsed"
                 )
             with col_preco:
-                # Preço unitário travado no preço de custo cadastrado do produto
+                # Somente leitura. O id do produto vai na key: com key fixa, o Streamlit
+                # manteria o valor do primeiro produto ao trocar o selectbox.
                 st.number_input(
                     "Preço unit.",
                     value=preco_produto,
                     disabled=True,
-                    key="_nova_compra_preco_exibicao",
+                    key=f"_nova_compra_preco_exibicao_{id_produto_novo}",
                     label_visibility="collapsed",
                 )
             with col_add:

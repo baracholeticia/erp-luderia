@@ -166,6 +166,7 @@ def _renderizar_alertas_estoque():
             ["Produto", "Tipo", "Atual", "Mínimo", "Situação"],
             linhas,
             rodape=f"Mostrando {total} de {total} produtos em alerta",
+            larguras=["32%", "20%", "14%", "14%", "20%"],
         )
 
 

@@ -48,19 +48,19 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
 }
 
 .floria-logo-caixa {
-    background-color: rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
+    background-color: transparent;
+    border-radius: 0;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .floria-logo-caixa img {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
     object-fit: contain;
 }
 
@@ -73,10 +73,10 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
 }
 
 .floria-subtitulo {
-    font-weight: 500;
-    font-size: 0.65rem;
-    letter-spacing: 0.05em;
-    color: #DCE8DC;
+    font-weight: 400;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.55);
     line-height: 1.2;
     margin: 0.1rem 0 0 0;
 }
@@ -411,11 +411,36 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 
 /* Tabela HTML customizada */
+.floria-tabela-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
+    padding: 0 0.6rem;
+}
+
 .floria-tabela {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.86rem;
-    margin: 0 0.6rem;
+}
+
+/* Cabeçalhos nunca quebram no meio da palavra ("Atu al", "Mín imo") */
+.floria-tabela thead th {
+    white-space: nowrap;
+}
+
+/* Células de texto quebram linha suavemente, só entre palavras */
+.floria-tabela tbody td {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Variante compacta (cards estreitos, ex.: Alertas de Estoque) */
+.floria-tabela-compacta thead th,
+.floria-tabela-compacta tbody td {
+    padding: 8px 10px;
 }
 
 .floria-tabela thead th {
@@ -488,7 +513,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 
 [class*="st-key-tabela_cab_"] [data-testid="stHorizontalBlock"] {
-    gap: 0.5rem;
+    gap: 0.9rem;
     align-items: center;
 }
 
@@ -503,7 +528,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 
 [class*="st-key-tabela_lin_"] [data-testid="stHorizontalBlock"] {
-    gap: 0.5rem;
+    gap: 0.9rem;
     align-items: center;
 }
 
@@ -523,6 +548,23 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     color: var(--floria-verde-escuro);
     font-size: 0.86rem;
     font-weight: 600;
+}
+
+/* Tabelas com st.columns(): o texto quebra linha dentro da própria coluna
+   (nunca invade a vizinha). Só a badge fica em uma linha (.floria-badge). */
+[class*="st-key-tabela_cab_"] [data-testid="stColumn"],
+[class*="st-key-tabela_lin_"] [data-testid="stColumn"] {
+    min-width: 0;
+}
+
+.floria-th,
+.floria-td,
+.floria-td-principal,
+[class*="st-key-tabela_cab_"] [data-testid="stMarkdownContainer"] p,
+[class*="st-key-tabela_lin_"] [data-testid="stMarkdownContainer"] p {
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
 }
 
 /* Botões compactos de Editar/Excluir dentro das linhas da tabela */

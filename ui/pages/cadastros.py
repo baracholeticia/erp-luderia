@@ -417,7 +417,7 @@ def _renderizar_produtos():
         total = len(linhas)
         tabela_acoes(
             ["Produto", "Categoria", "Tipo", "Preço de venda", "Estoque atual", "Status"],
-            [3, 2, 2, 2, 2, 2],
+            [2, 1.6, 3, 1.4, 1, 1],
             linhas,
             chave_tabela="produtos",
             rodape=f"Mostrando {total} de {total} produtos",

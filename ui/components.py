@@ -109,21 +109,19 @@ def card_metrica(label: str, valor: str, icone: str = "bi-flower1", cor: str = "
     else:
         html_rodape = ""
 
-    st.markdown(
-        f"""
-        <div class="floria-card">
-            <div class="floria-card-topo">
-                <div class="floria-card-icone" style="background-color:{paleta['fundo']}; color:{paleta['texto']};">
-                    <i class="bi {icone}"></i>
-                </div>
-                <div class="floria-card-label">{label}</div>
-            </div>
-            <div class="floria-card-valor">{valor}</div>
-            {html_rodape}
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html_card = (
+        '<div class="floria-card">'
+        '<div class="floria-card-topo">'
+        f'<div class="floria-card-icone" style="background-color:{paleta["fundo"]}; color:{paleta["texto"]};">'
+        f'<i class="bi {icone}"></i>'
+        "</div>"
+        f'<div class="floria-card-label">{label}</div>'
+        "</div>"
+        f'<div class="floria-card-valor">{valor}</div>'
+        f"{html_rodape}"
+        "</div>"
     )
+    st.markdown(html_card, unsafe_allow_html=True)
 
 
 def badge(texto: str, cor: str = "cinza") -> str:
@@ -174,11 +172,16 @@ def botao_novo(texto: str, chave: str) -> bool:
     return clicou
 
 
-def tabela_html(colunas: list[str], linhas: list[list[str]], rodape: str | None = None):
+def tabela_html(colunas: list[str], linhas: list[list[str]], rodape: str | None = None, larguras: list[str] | None = None):
     """Tabela HTML; cada célula já deve vir formatada (badges incluídos)."""
     if not linhas:
         st.markdown('<div class="floria-tabela-vazia">Nenhum registro encontrado.</div>', unsafe_allow_html=True)
         return
+
+    if larguras is not None:
+        colgroup_html = "<colgroup>" + "".join(f'<col style="width:{largura};">' for largura in larguras) + "</colgroup>"
+    else:
+        colgroup_html = ""
 
     cabecalho_html = "".join(f"<th>{coluna}</th>" for coluna in colunas)
 
@@ -187,15 +190,21 @@ def tabela_html(colunas: list[str], linhas: list[list[str]], rodape: str | None 
         celulas_html = "".join(f"<td>{valor}</td>" for valor in linha)
         linhas_html += f"<tr>{celulas_html}</tr>"
 
-    st.markdown(
-        f"""
-        <table class="floria-tabela">
-            <thead><tr>{cabecalho_html}</tr></thead>
-            <tbody>{linhas_html}</tbody>
-        </table>
-        """,
-        unsafe_allow_html=True,
+    if larguras is not None:
+        classe_tabela = "floria-tabela floria-tabela-compacta"
+    else:
+        classe_tabela = "floria-tabela"
+
+    html_tabela = (
+        '<div class="floria-tabela-wrapper">'
+        f'<table class="{classe_tabela}">'
+        f"{colgroup_html}"
+        f"<thead><tr>{cabecalho_html}</tr></thead>"
+        f"<tbody>{linhas_html}</tbody>"
+        "</table>"
+        "</div>"
     )
+    st.markdown(html_tabela, unsafe_allow_html=True)
 
     if rodape is not None:
         st.markdown(f'<div class="floria-tabela-rodape">{rodape}</div>', unsafe_allow_html=True)
